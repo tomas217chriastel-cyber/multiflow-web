@@ -1,0 +1,41 @@
+[
+ {
+  "repo": "Notesino",
+  "name": "Orbit",
+  "app": {
+   "slug": "notesino",
+   "web": "https://tomas217chriastel-cyber.github.io/Notesino/",
+   "cloud": "web",
+   "store": null,
+   "sync": null,
+   "relay": "https://notesino-edupage-relay.tomas217-notes.workers.dev",
+   "photos": false
+  }
+ },
+ {
+  "repo": "Reps",
+  "name": "Cyborg",
+  "app": {
+   "slug": "reps",
+   "web": "https://tomas217chriastel-cyber.github.io/reps-web/",
+   "cloud": "web",
+   "store": "reps",
+   "sync": "https://multiflow-sync.tomas217-notes.workers.dev",
+   "relay": null,
+   "photos": true
+  }
+ },
+ {
+  "repo": "Lector",
+  "name": "Lector",
+  "app": {
+   "slug": "lector",
+   "web": "https://tomas217chriastel-cyber.github.io/multiflow-web/lector/",
+   "cloud": "web",
+   "store": "lector",
+   "sync": null,
+   "relay": null,
+   "photos": false
+  }
+ }
+]
