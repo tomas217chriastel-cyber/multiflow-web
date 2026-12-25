@@ -104,5 +104,10 @@ export async function filePut(c, store, id, blob) {
   body[0] = type.length; body.set(type, 1); body.set(new Uint8Array(await blob.arrayBuffer()), 1 + type.length);
   await call(c.url, c.token, `/files/${store}/${id}`, { method: 'PUT', body: new Blob([await lock(body, c.key, `file:${store}:${id}`)]), headers: { 'content-type': 'application/octet-stream' } });
 }
+/* a shop page or one of its photos, fetched by the server because a browser may not open other sites. kind: 'page' or 'img', ref: the page a photo is on */
+export async function readWeb(c, kind, u, ref) {
+  const r = await call(c.url, c.token, '/read', { method: 'POST', body: JSON.stringify({ kind, u, ref }), headers: { 'content-type': 'application/json' } });
+  return { blob: await r.blob(), final: r.headers.get('x-final') || u, type: r.headers.get('x-type') || r.headers.get('content-type') || '' };
+}
 /* a few at a time */
 export async function each(list, fn, wide = 5) { const q = [...list]; await Promise.all(Array.from({ length: Math.min(wide, q.length) }, async () => { while (q.length) await fn(q.shift()); })); }

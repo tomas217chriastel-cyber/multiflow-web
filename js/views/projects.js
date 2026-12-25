@@ -7,6 +7,7 @@ import { CLOUD } from '../mode.js';
 import { getDoc, setDoc, isShared, onDocs, pull, listDocs } from '../appdata.js';
 import { getFile, putFile, syncFiles } from '../appfiles.js';
 import { useSync, rememberSync } from '../sync.js';
+import * as Sync from '../sync.js'; // right after an update a phone may still hold the older sync.js, without readWeb: the page has to start all the same
 import { title3, words, stage, rectOf } from '../ui3.js';
 
 export const isPinned = p => p.pinned || S.vault.pins?.includes(p.id);
@@ -256,7 +257,7 @@ async function appTab(body, p, ctx) {
   const origin = url.origin;
   const frame = h('iframe.app-frame', { src: url.href, title: p.name, allow: 'clipboard-write; fullscreen; local-fonts', referrerpolicy: 'no-referrer' });
   const post = m => { try { frame.contentWindow.postMessage(m, origin); } catch {} };
-  const send = () => post({ ...sessionFor(p.app), claude: !CLOUD && !!p.app.claude });
+  const send = () => post({ ...sessionFor(p.app), claude: !CLOUD && !!p.app.claude, read: !!(p.app.store && p.app.sync && Sync.readWeb) });
   const designs = appDesigns(p, post, error => {
     if (!parked.has(p.id)) return;
     toast(error ? `${p.name}: ${error}` : `${p.name}: your page is ready`, { type: error ? 'error' : 'success', duration: 12000, action: { label: 'Open', run: () => { location.hash = `#/projects/${p.id}/app`; } } });
@@ -278,6 +279,14 @@ async function appTab(body, p, ctx) {
       // the app's private photos (see appfiles.js)
       if (m.type === 'mf:file:get') post({ type: 'mf:data:value', id: m.id, key: m.key, blob: await getFile(store, m.key, p.app.photos ? p.id : null) });
       if (m.type === 'mf:file:put') { await putFile(store, m.key, m.blob, p.app.photos ? p.id : null); post({ type: 'mf:data:ok', id: m.id, key: m.key }); }
+      // a shop page or a photo of it, through your sync server
+      if (m.type === 'mf:read') {
+        try {
+          const c = await Sync.connect(store), r = c && await Sync.readWeb(c, m.kind === 'img' ? 'img' : 'page', m.key, typeof m.ref === 'string' ? m.ref : undefined);
+          if (!r) throw new Error('fail');
+          post({ type: 'mf:data:value', id: m.id, key: m.key, blob: r.blob, final: r.final, rtype: r.type });
+        } catch (x) { post({ type: 'mf:data:error', id: m.id, key: m.key, error: x.status === 0 ? 'offline' : x.data?.why || 'fail' }); }
+      }
     } catch (x) { post({ type: 'mf:data:error', id: m.id, key: m.key, error: x.message }); }
   };
   window.addEventListener('message', onMsg);
